@@ -237,9 +237,14 @@ def test_sin_fuentes_no_consulta_nada():
 def test_por_defecto_solo_las_activas_con_clave(monkeypatch):
     monkeypatch.delenv("NEWS_API_KEY", raising=False)
     claves = [f.proveedor.clave for f in agent.fuentes_por_defecto()]
-    assert claves == ["gdelt_news"]
+    # CHORE-2026-11-30-01: Google Noticias Chile no usa clave y viene activa.
+    assert sorted(claves) == ["gdelt_news", "google_noticias_cl"]
     monkeypatch.setenv("NEWS_API_KEY", "clave")
-    assert sorted(f.proveedor.clave for f in agent.fuentes_por_defecto()) == ["gdelt_news", "news_api"]
+    assert sorted(f.proveedor.clave for f in agent.fuentes_por_defecto()) == [
+        "gdelt_news",
+        "google_noticias_cl",
+        "news_api",
+    ]
 
 
 def test_el_resumen_inventado_no_cuenta_para_homonimos():

@@ -6,9 +6,14 @@ HTTP (S3.1) y la del agente (S3.2) juntas, como en produccion.
 """
 from __future__ import annotations
 
+import pytest
+
 import dossier.news.client as client
 from dossier.news.agent import collect_press_mentions
 from dossier.schemas.dossier_executive_payload import SourceType
+
+# CHORE-2026-11-30-01: estas pruebas son de GDELT y NewsAPI; Google Noticias Chile responde vacío.
+pytestmark = pytest.mark.usefixtures("google_noticias_sin_notas")
 
 
 def test_agente_sobre_cliente_http_real_con_ambos_proveedores(monkeypatch, respuesta_fija):
@@ -73,7 +78,8 @@ def test_agente_sin_news_api_key_no_consulta_newsapi(monkeypatch, respuesta_fija
 
     assert len(resultado.mentions) == 1
     assert resultado.failed_providers == []
-    assert resultado.query_context["providers_queried"] == ["gdelt_news"]
+    # CHORE-2026-11-30-01: Google Noticias Chile (sin clave) también se consulta.
+    assert resultado.query_context["providers_queried"] == ["gdelt_news", "google_noticias_cl"]
 
 
 def test_gdelt_saturado_se_pausa_y_newsapi_sigue_entregando(monkeypatch, respuesta_fija):

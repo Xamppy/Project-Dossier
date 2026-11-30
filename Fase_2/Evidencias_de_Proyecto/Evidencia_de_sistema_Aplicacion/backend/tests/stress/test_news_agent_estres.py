@@ -13,6 +13,9 @@ import dossier.news.client as cliente
 from dossier.news.agent import collect_press_mentions
 from dossier.news.client import ProveedorNoticiasError
 
+# CHORE-2026-11-30-01: estas pruebas son de GDELT y NewsAPI; Google Noticias Chile responde vacío.
+pytestmark = pytest.mark.usefixtures("google_noticias_sin_notas")
+
 
 @pytest.fixture(autouse=True)
 def _newsapi_con_clave(monkeypatch):

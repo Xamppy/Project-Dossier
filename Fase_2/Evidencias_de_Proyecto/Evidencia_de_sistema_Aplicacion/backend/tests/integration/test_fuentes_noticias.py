@@ -38,8 +38,13 @@ def admin(mundo):
 
 
 @pytest.fixture
-def prensa_real(mundo, monkeypatch):
-    """Recolector real; GDELT responde lo que diga la prueba y NewsAPI queda sin clave."""
+def prensa_real(mundo, monkeypatch, admin):
+    """Recolector real; GDELT responde lo que diga la prueba y NewsAPI queda sin clave.
+
+    CHORE-2026-11-30-01: Google Noticias Chile (activa por defecto) se apaga desde el panel,
+    para que la única fuente sea GDELT. Sus pruebas propias: ``test_google_noticias_en_el_panel...``.
+    """
+    _ajustar(admin, "google_noticias_cl", enabled=False)
     monkeypatch.setattr("dossier.news.agent.collect_press_mentions", REAL_COLLECT)
     monkeypatch.delenv("NEWS_API_KEY", raising=False)
     gdelt = registro.proveedores_instalados()["gdelt_news"]
@@ -87,6 +92,28 @@ def test_lista_las_fuentes_instaladas_con_sus_valores(admin, monkeypatch):
     # Nunca se expone el valor de una clave.
     monkeypatch.setenv("NEWS_API_KEY", "secreto-que-no-debe-salir")
     assert "secreto-que-no-debe-salir" not in admin.get(RUTA_ADMIN).text
+
+
+def test_google_noticias_en_el_panel_activa_para_todos_sin_costo(admin):
+    """CHORE-2026-11-30-01: aparece en el panel, sin clave, en todos los planes y sin extra."""
+    fuentes = {f["key"]: f for f in admin.get(RUTA_ADMIN).json()["sources"]}
+    google = fuentes["google_noticias_cl"]
+    assert google["name"] == "Google Noticias Chile"
+    assert google["configured"] is True and google["key_env_var"] is None
+    assert google["enabled"] is True and google["plans"] == ["free", "pro", "enterprise"]
+    assert google["use_for_corporate"] is True and google["use_for_person"] is True
+    assert google["min_depth"] == "basic"
+    assert google["extra_credits"] == 0 and google["daily_limit"] is None
+
+
+@pytest.mark.parametrize("plan", ["free", "pro", "enterprise"])
+def test_google_noticias_aplicable_en_cada_plan(admin, mundo, plan):
+    with mundo.engine.begin() as c:
+        c.execute(text("UPDATE organizations SET plan = :p WHERE id = :o"), {"p": plan, "o": mundo.org_a})
+    usuario = cliente(mundo.a_admin, mundo.org_a)
+    for params in ({"kind": "person"}, {"kind": "corporate", "depth": "basic"}, {"kind": "corporate", "depth": "deep"}):
+        claves = [s["key"] for s in usuario.get("/news-sources/applicable", params=params).json()["sources"]]
+        assert "google_noticias_cl" in claves, (plan, params)
 
 
 def test_solo_el_admin_de_plataforma(mundo):
@@ -176,6 +203,8 @@ def test_el_limite_diario_no_se_pasa_con_pedidos_simultaneos(admin, mundo):
 
 
 def test_estimacion_de_fuentes_y_creditos_extra(admin, mundo):
+    # CHORE-2026-11-30-01: solo GDELT; Google Noticias Chile se apaga desde el panel.
+    _ajustar(admin, "google_noticias_cl", enabled=False)
     _ajustar(admin, "gdelt_news", extra_credits=2, min_depth="standard")
     usuario = cliente(mundo.a_admin, mundo.org_a)
     basica = usuario.get("/news-sources/applicable", params={"kind": "corporate", "depth": "basic"}).json()
