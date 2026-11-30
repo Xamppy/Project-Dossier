@@ -431,6 +431,8 @@ def filtrar_homonimos(
     menciones: Iterable[PressMention],
     sujeto: str,
     contexto: Iterable[str] = (),
+    *,
+    persona: bool = False,
 ) -> tuple[list[PressMention], int]:
     """Descarta las menciones que no corresponden al sujeto del dossier (S3.3, ADR 0004).
 
@@ -445,14 +447,24 @@ def filtrar_homonimos(
     que la contenga, y uno cuya palabra genérica sí es distintiva («Banco» en «Banco
     Santander») exige que el titular la repita; mejorar con señales del registro
     corporativo (país, sector) si aparecen falsos positivos o negativos.
+
+    Con ``persona=True`` (CHORE-2026-11-30-01) también vale el nombre sin su última palabra,
+    si quedan al menos tres: la prensa chilena casi nunca escribe el apellido materno
+    («Jean Paul Luksic» por «Jean Paul Luksic Fontbona»). Con dos palabras («Ana Pérez») no
+    se recorta: quedaría solo el nombre de pila.
     """
     buscadas = _significativas(sujeto)
+    variantes = [buscadas]
+    if persona:
+        palabras = [w for w in _palabras(sujeto) if w in buscadas]
+        if len(palabras) >= 3 and palabras[-1] not in palabras[:-1]:
+            variantes.append(set(palabras[:-1]))
     terminos = [t for t in (_significativas(c) for c in contexto) if t]
     conservadas: list[PressMention] = []
     descartadas = 0
     for mencion in menciones:
         texto = _texto_comparable(mencion)
-        nombra = bool(buscadas) and buscadas <= texto
+        nombra = bool(buscadas) and any(v <= texto for v in variantes)
         con_contexto = not terminos or any(t <= texto for t in terminos)
         if nombra and con_contexto:
             conservadas.append(mencion)

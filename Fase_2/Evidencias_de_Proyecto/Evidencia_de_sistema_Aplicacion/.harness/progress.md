@@ -6,6 +6,50 @@ Cada sesión que toca el repositorio deja una entrada. El formato está en
 [handoff.md](handoff.md), sección 5. Las cuatro secciones importan, pero **«Lo que hay que
 saber»** es la que ahorra horas: es lo que descubriste y no está escrito en ningún otro lado.
 
+### 2026-11-30 · CHORE-2026-11-30-01 · Google Noticias Chile como fuente de prensa en todos los planes · DG (agente)
+
+**Hecho.** Nueva fuente `google_noticias_cl` («Google Noticias Chile»): RSS de búsqueda de Google
+Noticias en español para Chile (`hl=es-419`, `gl=CL`), sin clave, activa por defecto. Sin ajustes
+guardados vale para empresas y personas, todos los planes, profundidad básica, 0 créditos extra y sin
+límite diario. No hubo que cablear nada: persona, empresa, calendario y `/news-sources/applicable`
+eligen las fuentes con `fuentes_aplicables`, que lee el registro. Aparece en Administración → Fuentes
+de noticias. Cliente en `news/client.py::search_google_noticias_cl` (timeout `(3.0, 6.0)`, 429 sin
+reintento, XML con `defusedxml`), adaptador en `news/proveedores/google_noticias_cl.py`. GDELT sigue.
+Sin cambio de esquema, de API ni de textos de interfaz.
+
+**Pruebas.** Primero en rojo: `test_news_google_noticias_cl.py`, `integration/test_google_noticias_cl_integration.py`,
+`stress/test_google_noticias_cl_estres.py` y dos en `integration/test_fuentes_noticias.py` (panel y
+aplicables en cada plan). Suite backend sin Postgres: 1577 en verde, 528 omitidas; `integration` y
+`stress` contra Postgres local: 611 en verde. mypy sin hallazgos; ruff sin hallazgos en lo tocado
+(los 24 de `qa.py` son anteriores, en scripts y pruebas ajenas). Contra el RSS real con «Codelco»:
+0,67 s, 5 notas (BioBioChile, La Tercera, Reporte Minero, El Mostrador). No se generó un dossier completo.
+
+**Lo que hay que saber.**
+- No es una API oficial: si Google cambia el XML, la fuente falla como `ProveedorNoticiasError` y,
+  tras dos fallos seguidos, queda en pausa 10 min como cualquier otra.
+- Los enlaces son `news.google.com/rss/articles/...` que redirigen a la nota; no se resuelven (sería
+  otra llamada por nota).
+- Google agrega « - Medio» al titular; el adaptador lo quita cuando coincide con `<source>`, para que el
+  nombre del medio no cuente en el filtro de homónimos. La `<description>` es HTML con enlaces, no una
+  bajada: `resumen=None`, y el resumen genérico no cuenta para homónimos.
+- Usa `SourceType.news_provider` (sin tipo nuevo): así la cita lleva el nombre legible y el frontend,
+  que muestra `source_name`, no necesita etiquetas nuevas en los catálogos.
+- `defusedxml` ya estaba instalado como dependencia indirecta; ahora va fijado en `requirements.txt`.
+- Las pruebas escritas para GDELT/NewsAPI con las fuentes por defecto usan el fixture
+  `google_noticias_sin_notas` (`tests/conftest.py`); las de Postgres de `test_fuentes_noticias.py`
+  apagan Google desde el panel para quedarse solo con GDELT.
+- Filtro de homónimos de persona (pedido por DG tras probar un dossier real): el dossier salía sin
+  prensa porque Google trajo 10 notas que decían «Jean Paul Luksic» y el filtro exigía también el
+  apellido materno. Ahora `filtrar_homonimos(..., persona=True)` acepta el nombre sin su última
+  palabra cuando quedan tres o más (con dos no se recorta: quedaría el nombre de pila). Empresas
+  sin cambio. Con la misma consulta pasan 5 de 10; las otras no traen el nombre completo en el
+  titular. La consulta a las fuentes sigue llevando el nombre completo entre comillas: NewsAPI
+  devuelve 0 con él; probar `"nombre completo" OR "nombre sin materno"` queda como mejora.
+  Pruebas: 6 en `test_news_homonimos.py` y `test_person_prensa_homonimos.py`, primero en rojo.
+- El worktree no trae `.venv` ni `node_modules`: se enlazaron a los del checkout principal (ignorados).
+
+**Pendiente.** Revisión del segundo integrante. Sin push ni PR (no se pidió).
+
 ### 2026-11-27 · CHORE-2026-11-27-01 · La prensa ya no frena el dossier cuando GDELT está saturado · DG (agente)
 
 **Hecho.** La búsqueda de prensa tiene un plazo total de 8 s para todas las fuentes (antes, 25 s por

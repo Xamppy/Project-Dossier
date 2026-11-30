@@ -160,6 +160,18 @@ def sin_red(request, monkeypatch):
 
 
 @pytest.fixture
+def google_noticias_sin_notas(monkeypatch):
+    """CHORE-2026-11-30-01: Google Noticias Chile (activa por defecto) responde sin notas.
+
+    Para las pruebas escritas sobre GDELT y NewsAPI con las fuentes por defecto: la tercera
+    fuente no suma menciones ni fallos. Sus propias pruebas están en ``test_news_google_noticias_cl.py``.
+    """
+    from dossier.news import client
+
+    monkeypatch.setattr(client, "search_google_noticias_cl", lambda query: [])
+
+
+@pytest.fixture
 def respuesta_fija():
     """Construye respuestas de proveedor sin depender de la red.
 

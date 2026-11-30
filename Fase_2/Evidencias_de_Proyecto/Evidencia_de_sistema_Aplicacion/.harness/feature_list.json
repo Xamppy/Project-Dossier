@@ -2631,6 +2631,27 @@
       ],
       "notes": "Registrada el 2026-11-27 tras medir la latencia de los dossiers de persona: en 7 de 9 la etapa person.press_search tarda exactamente 25 s (TIEMPO_ESPERA_PROVEEDOR_SEG) y casi siempre sin resultados. NewsAPI responde en 0,4 s; GDELT tarda 7 s en aceptar la conexión TCP y 12-25 s en el TLS (servidor saturado), y responde 429 aun con 6 s entre consultas. Las 4 menciones guardadas vienen de NewsAPI. Alcance: timeout de conexión y lectura por separado, plazo total para todas las fuentes, pausa de una fuente que falla seguido y espaciado de GDELT en todo el proceso. Fuera de alcance: caché de prensa y correr la prensa en paralelo con PDL.",
       "owner_session": "DG (agente)"
+    },
+    {
+      "id": "CHORE-2026-11-30-01",
+      "sprint": 4,
+      "title": "Google Noticias Chile como fuente de prensa en todos los planes",
+      "status": "review",
+      "owner": "DG",
+      "area": "backend",
+      "activity": "A3",
+      "objective": "OE2",
+      "gap": null,
+      "due": "2026-12-04",
+      "depends_on": [],
+      "blocks": [],
+      "trello": null,
+      "branch": "claude/feat-google-noticias-cl-f16647",
+      "evidence": [
+        "backend/tests/test_news_google_noticias_cl.py, integration/test_google_noticias_cl_integration.py, stress/test_google_noticias_cl_estres.py y 2 en integration/test_fuentes_noticias.py: primero en rojo; suite sin Postgres 1577 passed, integration+stress con Postgres 611 passed; mypy sin hallazgos; RSS real con «Codelco»: 0,67 s, 5 notas chilenas"
+      ],
+      "notes": "Registrada el 2026-11-30: GDELT está saturado y NewsAPI casi no trae prensa chilena. El RSS de búsqueda de Google Noticias (hl=es-419, gl=CL) respondió en menos de 1 s con medios chilenos. Formato documentado por la comunidad, no API oficial; los enlaces pasan por news.google.com. Alcance: adaptador sin clave, activo por defecto en todos los planes, empresas y personas, sin créditos extra ni límite diario. GDELT se mantiene.",
+      "owner_session": "DG (agente)"
     }
   ]
 }

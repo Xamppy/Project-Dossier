@@ -13,9 +13,15 @@ import time
 from typing import Any
 
 import requests
+from defusedxml import ElementTree as XmlSeguro
 
 GDELT_SEARCH_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 NEWSAPI_SEARCH_URL = "https://newsapi.org/v2/everything"
+# CHORE-2026-11-30-01: RSS de búsqueda de Google Noticias, edición Chile en español. No es una
+# API oficial (formato documentado por la comunidad): puede cambiar sin aviso.
+GOOGLE_NOTICIAS_CL_URL = "https://news.google.com/rss/search"
+GOOGLE_NOTICIAS_CL_PARAMS = {"hl": "es-419", "gl": "CL", "ceid": "CL:es-419"}
+GOOGLE_NOTICIAS_CL_TIMEOUT = (3.0, 6.0)
 
 DEFAULT_TIMEOUT = 20
 
@@ -137,3 +143,38 @@ def search_newsapi_articles(query: str, *, limite: int = 10) -> list[dict[str, A
             "Forma de respuesta inesperada de NewsAPI (se esperaba un objeto)"
         )
     return list(data.get("articles") or [])
+
+
+def search_google_noticias_cl(query: str) -> list[dict[str, str | None]]:
+    """Busca en el RSS de Google Noticias Chile y devuelve cada ``<item>`` como diccionario.
+
+    Claves: ``title``, ``link``, ``pubDate`` y ``source`` (texto o ``None``). El XML se lee con
+    ``defusedxml``: rechaza entidades y DTD (bomba de expansión, XXE). Un 429 es
+    ``LimiteProveedorNoticias`` sin reintento; cualquier otro fallo, ``ProveedorNoticiasError``
+    con un mensaje sin la URL ni la respuesta.
+    """
+    q = (query or "").strip()
+    if not q:
+        return []
+    try:
+        resp = requests.get(
+            GOOGLE_NOTICIAS_CL_URL,
+            params={"q": q, **GOOGLE_NOTICIAS_CL_PARAMS},
+            timeout=GOOGLE_NOTICIAS_CL_TIMEOUT,
+        )
+        if resp.status_code == 429:
+            raise LimiteProveedorNoticias("Google Noticias rechazó la consulta por exceso de pedidos (429)")
+        resp.raise_for_status()
+        raiz = XmlSeguro.fromstring(resp.content)
+    except ProveedorNoticiasError:
+        raise
+    except Exception as e:
+        raise ProveedorNoticiasError(f"Error al consultar Google Noticias: {type(e).__name__}") from e
+
+    canal = raiz.find("channel")
+    if canal is None:
+        raise ProveedorNoticiasError("Forma de respuesta inesperada de Google Noticias (sin <channel>)")
+    return [
+        {campo: (item.findtext(campo) or "").strip() or None for campo in ("title", "link", "pubDate", "source")}
+        for item in canal.iter("item")
+    ]
