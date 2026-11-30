@@ -19,7 +19,10 @@ el sistema:
    último fallo. Un límite del proveedor (429) no cuenta como fallo. Constantes en
    `news/agent.py`: `TIEMPO_ESPERA_PROVEEDOR_SEG`, `FALLOS_PARA_PAUSAR`, `PAUSA_FUENTE_SEG`.
 3. Respeta el **límite diario** de cada fuente (sin carreras entre dossiers simultáneos).
-4. Junta los resultados, elimina duplicados y **filtra homónimos**.
+4. Junta los resultados, elimina duplicados y **filtra homónimos**: el titular (o la bajada real)
+   debe traer todas las palabras del nombre. En dossiers de persona con tres palabras o más
+   también vale el nombre sin la última, porque la prensa chilena rara vez escribe el apellido
+   materno («Jean Paul Luksic» por «Jean Paul Luksic Fontbona»).
 5. Pasa las menciones a la IA como datos externos (nunca como instrucciones) y las muestra en la
    tarjeta «Prensa» con su procedencia.
 6. Cobra los **créditos extra** de las fuentes que respondieron. Si una falla, el dossier sale

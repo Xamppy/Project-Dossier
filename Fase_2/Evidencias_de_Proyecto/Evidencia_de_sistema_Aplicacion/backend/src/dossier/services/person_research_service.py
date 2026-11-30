@@ -132,7 +132,7 @@ def _buscar_prensa(
         progress.stage(_ETAPA_PRENSA, "failed", agente_noticias.motivo_de_fallo(resultado))
         return [], 0
     menciones, descartadas = agente_noticias.filtrar_homonimos(
-        resultado.mentions, nombre, [empresa] if empresa else []
+        resultado.mentions, nombre, [empresa] if empresa else [], persona=True
     )
     if descartadas:
         logger.info("Prensa de persona: %d menciones homónimas descartadas", descartadas)

@@ -38,6 +38,14 @@ aplicables en cada plan). Suite backend sin Postgres: 1577 en verde, 528 omitida
 - Las pruebas escritas para GDELT/NewsAPI con las fuentes por defecto usan el fixture
   `google_noticias_sin_notas` (`tests/conftest.py`); las de Postgres de `test_fuentes_noticias.py`
   apagan Google desde el panel para quedarse solo con GDELT.
+- Filtro de homónimos de persona (pedido por DG tras probar un dossier real): el dossier salía sin
+  prensa porque Google trajo 10 notas que decían «Jean Paul Luksic» y el filtro exigía también el
+  apellido materno. Ahora `filtrar_homonimos(..., persona=True)` acepta el nombre sin su última
+  palabra cuando quedan tres o más (con dos no se recorta: quedaría el nombre de pila). Empresas
+  sin cambio. Con la misma consulta pasan 5 de 10; las otras no traen el nombre completo en el
+  titular. La consulta a las fuentes sigue llevando el nombre completo entre comillas: NewsAPI
+  devuelve 0 con él; probar `"nombre completo" OR "nombre sin materno"` queda como mejora.
+  Pruebas: 6 en `test_news_homonimos.py` y `test_person_prensa_homonimos.py`, primero en rojo.
 - El worktree no trae `.venv` ni `node_modules`: se enlazaron a los del checkout principal (ignorados).
 
 **Pendiente.** Revisión del segundo integrante. Sin push ni PR (no se pidió).

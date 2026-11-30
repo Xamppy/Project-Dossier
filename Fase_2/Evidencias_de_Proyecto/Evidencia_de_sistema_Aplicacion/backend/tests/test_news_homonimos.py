@@ -198,3 +198,45 @@ def test_el_nodo_entrega_solo_las_menciones_que_llegan_al_informe(monkeypatch):
     salida = grafo._node_agent_news({"jurisdiction_scope": "dual", "empresa_objetivo": "Acme Prueba"})
 
     assert len(salida["menciones_prensa"]) == grafo.MAX_MENCIONES_PROMPT
+
+
+# --- CHORE-2026-11-30-01: personas sin el segundo apellido --------------------------------
+# La prensa chilena casi nunca escribe el apellido materno: «Jean Paul Luksic», no «Jean Paul
+# Luksic Fontbona». Para personas, el nombre sin la última palabra también cuenta.
+
+
+def test_persona_se_conserva_aunque_el_titular_omita_el_segundo_apellido():
+    menciones = [_mencion("CMF multa a Ana María Pérez por transar acciones")]
+    conservadas, descartadas = filtrar_homonimos(menciones, "Ana María Pérez González", persona=True)
+    assert _titulares(conservadas) == ["CMF multa a Ana María Pérez por transar acciones"]
+    assert descartadas == 0
+
+
+def test_persona_con_guion_en_el_nombre_tambien_se_reconoce():
+    menciones = [_mencion("Ana-María Pérez y la historia de su familia")]
+    conservadas, _ = filtrar_homonimos(menciones, "Ana María Pérez González", persona=True)
+    assert len(conservadas) == 1
+
+
+def test_persona_de_dos_palabras_no_queda_solo_con_el_nombre_de_pila():
+    menciones = [_mencion("Ana gana el torneo regional")]
+    conservadas, descartadas = filtrar_homonimos(menciones, "Ana Pérez", persona=True)
+    assert conservadas == [] and descartadas == 1
+
+
+def test_persona_sin_el_primer_apellido_se_descarta():
+    menciones = [_mencion("Ana María González asume en el ministerio")]
+    conservadas, _ = filtrar_homonimos(menciones, "Ana María Pérez González", persona=True)
+    assert conservadas == []
+
+
+def test_persona_sin_segundo_apellido_igual_exige_el_contexto():
+    menciones = [_mencion("Ana María Pérez gana el torneo de ajedrez")]
+    conservadas, _ = filtrar_homonimos(menciones, "Ana María Pérez González", ["Acme"], persona=True)
+    assert conservadas == []
+
+
+def test_empresa_sigue_exigiendo_todas_las_palabras():
+    menciones = [_mencion("Acme Prueba anuncia resultados")]
+    conservadas, _ = filtrar_homonimos(menciones, "Acme Prueba Chile")
+    assert conservadas == []
