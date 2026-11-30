@@ -6,6 +6,51 @@ Cada sesión que toca el repositorio deja una entrada. El formato está en
 [handoff.md](handoff.md), sección 5. Las cuatro secciones importan, pero **«Lo que hay que
 saber»** es la que ahorra horas: es lo que descubriste y no está escrito en ningún otro lado.
 
+### 2026-11-30 · CHORE-2026-11-30-02 · Avance de la generación de un dossier más claro · DG (agente)
+
+**Hecho.** Solo frontend, con los datos de progreso que ya llegan (sin cambio de backend ni de
+contrato). La tarjeta «Generando» de Personas ya no tiene una barra indeterminada: dice
+«Paso X de N: etapa», tiene una barra por etapas resueltas (la actual late), el tiempo transcurrido
+desde `started_at` (o `created_at`) y el enlace «Ver el detalle paso a paso» al panel
+(`#avance-dossier`). El panel «Avance y resultados» no repite ese resumen mientras se genera; al
+terminar lo muestra con la barra completa y la duración (`completed_at`). En la lista de etapas, la
+activa va destacada (fondo, borde y pastilla «En curso») con una frase de qué está pasando
+(`progress.hint.*`); las pendientes van atenuadas; «Sin coincidencias», «Omitido» por búsqueda
+nueva, caché, plan o modalidad, «no se usó en el informe final» y el plan B llevan una frase de qué
+significa para el dossier (`progress.explain.*`). El estado en curso ya no repite la etapa: se
+retiró `progress.status.running_ai_report` («Elaborando informe con IA») de los seis catálogos con
+texto propio. Voseo corregido en `es` en la tarjeta «Generando» (Personas y Empresas) y en los
+mensajes de resultado de Personas. Helper puro en `lib/progress-steps.ts`; componente
+`PersonProgressSummary` exportado desde `PersonResearchProgress.tsx`.
+
+**Pruebas.** Primero en rojo: `lib/progress-steps.test.ts` (7), 6 nuevas en
+`PersonResearchProgress.test.tsx` y la tarjeta en `page.test.tsx` (CA15). Las dos expectativas de
+CA15 que pedían «Elaborando informe con IA» pasan a «En curso»: cambio de especificación pedido en
+esta tarea, no un ajuste para que pase. Vitest 923 en verde (69 archivos), eslint 0 errores (el
+aviso de `register/page.test.tsx` es anterior), `qa.py --full` en verde con build. En el navegador,
+con un backend simulado en el scratchpad (puertos 8011 y 3011, datos ficticios, sin tocar la
+instancia de 3000/8000): en curso en escritorio y móvil, y terminado. El «antes» es la captura de DG.
+
+**Lo que hay que saber.**
+- «Paso X de N» cuenta las etapas que declara el servidor, en su orden; si no corre ninguna y
+  faltan, el paso actual es la primera pendiente. No hay estimación de cuánto falta: el backend no
+  la manda y un porcentaje inventado mentiría (CA15 prohíbe `%`).
+- En PDL algunas etapas pasan a «Omitido» al final (p. ej. el plan B): la barra puede saltar.
+- Calendario usa `PersonResearchProgress` por asistente, así que gana el resumen y las
+  explicaciones; sin tiempo, porque cada asistente no tiene fechas propias. El aviso flotante usa
+  la variante compacta, que ya no dice «Elaborando informe con IA» sino «En curso».
+- Empresas manual no tiene progreso por etapas (`progress` es `null` en `corporate_manual`): su
+  tarjeta solo cambió de texto. Ponerle tiempo transcurrido es una mejora aparte.
+- Quedan textos con voseo en `es` fuera de este flujo (Calendario y Resumen: «Conectá», «Tocá»,
+  «actualizá», «Reiniciá», «Pegá»).
+- En el worktree, `next build` necesitó `npm ci` (con `node_modules` enlazado falla Turbopack).
+
+**Pendiente.** Revisión del segundo integrante. Sin push ni PR (no se pidió).
+
+**Rama.** `feat/CHORE-2026-11-30-02-avance-dossier` · **Estado.** claimed
+
+---
+
 ### 2026-11-30 · CHORE-2026-11-30-01 · Google Noticias Chile como fuente de prensa en todos los planes · DG (agente)
 
 **Hecho.** Nueva fuente `google_noticias_cl` («Google Noticias Chile»): RSS de búsqueda de Google

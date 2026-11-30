@@ -67,16 +67,11 @@ export function agentStatusText(t: T, entry: DossierAgentProgressEntry): string 
   }
 }
 
-export function stageStatusText(
-  t: T,
-  entry: DossierStageProgressEntry,
-  source: DossierPersonResearchSource,
-): string {
+export function stageStatusText(t: T, entry: DossierStageProgressEntry): string {
   switch (entry.status) {
     case "running":
-      return entry.stage_id === "person.context_analysis" && source === "gemini_web"
-        ? t("progress.status.running_ai_report")
-        : t("progress.status.running");
+      // El nombre de la etapa ya dice qué se hace: el estado no lo repite.
+      return t("progress.status.running");
     case "completed":
       if (entry.used_in_final === false) return t("progress.status.not_used_in_final");
       return completedText(t, entry.reason_code);
@@ -90,6 +85,49 @@ export function stageStatusText(
     default:
       return t("progress.status.pending");
   }
+}
+
+/** Qué está pasando en la etapa en curso, en una frase. */
+export function stageHint(t: T, stage: DossierPersonStageId, source: DossierPersonResearchSource): string {
+  if (stage === "person.context_analysis" && source === "gemini_web") {
+    return t("progress.hint.person.context_analysis_web");
+  }
+  return t(`progress.hint.${stage}` as TranslationKey);
+}
+
+/**
+ * Qué significa para el dossier un estado que no se explica solo (CHORE-2026-11-30-02).
+ * `null` cuando el estado ya basta (Listo, Pendiente) o el motivo lo dice todo.
+ */
+export function stageExplanation(t: T, entry: DossierStageProgressEntry): string | null {
+  const { status, reason_code: reason } = entry;
+  if (status === "completed") {
+    if (entry.used_in_final === false) return t("progress.explain.not_used_in_final");
+    if (reason === "no_matches") {
+      return t(entry.stage_id === "person.press_search" ? "progress.explain.press_no_matches" : "progress.explain.no_matches");
+    }
+    if (reason === "cache_hit") return t("progress.explain.cache_hit");
+    if (reason === "cache_miss") return t("progress.explain.cache_miss");
+    return null;
+  }
+  if (status === "failed" && entry.recovered_by) return t("progress.explain.recovered");
+  if (status === "skipped") {
+    switch (reason) {
+      case "force_refresh":
+        return t("progress.explain.force_refresh");
+      case "cache_hit":
+        return t("progress.explain.cache_hit");
+      case "cache_unavailable":
+        return t("progress.explain.cache_unavailable");
+      case "plan_not_included":
+        return t("progress.explain.plan_not_included");
+      case "mode_not_applicable":
+        return t("progress.explain.mode_not_applicable");
+      default:
+        return null;
+    }
+  }
+  return null;
 }
 
 export function entryTone(entry: DossierAgentProgressEntry | DossierStageProgressEntry): ProgressTone {

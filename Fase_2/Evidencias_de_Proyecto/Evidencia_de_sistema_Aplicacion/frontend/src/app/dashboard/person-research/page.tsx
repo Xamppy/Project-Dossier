@@ -18,7 +18,7 @@ import {
 } from "@/lib/dossier-api";
 import { classifyJobOutcome } from "@/lib/dossier-job-outcome";
 import JobOutcomeNotice, { ProgressLiveRegion, progressMilestone } from "@/components/dossier/JobOutcomeNotice";
-import PersonResearchProgress from "@/components/person-research/PersonResearchProgress";
+import PersonResearchProgress, { PersonProgressSummary } from "@/components/person-research/PersonResearchProgress";
 import PersonResearchPartialResults from "@/components/person-research/PersonResearchPartialResults";
 import { resolveDossierOutputLanguage } from "@/lib/resolve-output-language";
 import { translateApiErrorMessage } from "@/lib/translate-backend-message";
@@ -110,6 +110,7 @@ function PersonResearchPageContent() {
   const viewedScope =
     viewedJob?.progress?.scopes.find((s): s is DossierPersonProgressScope => s.kind === "person") ?? null;
   const viewedOutcome = viewedJob && viewedScope ? classifyJobOutcome(viewedJob) : null;
+  const activeScope = isGenerating && viewedJob === activeJob ? viewedScope : null;
   const jobParam = searchParams.get("job");
 
   // «Ver información disponible» desde un aviso abre esa ejecución aquí (?job=).
@@ -427,6 +428,7 @@ function PersonResearchPageContent() {
 
             {isGenerating ? (
               <div
+                data-generating-card
                 className="rounded-lg border px-4 py-3 text-sm"
                 style={{ borderColor: "var(--border-default)", color: "var(--text-secondary)" }}
               >
@@ -442,15 +444,28 @@ function PersonResearchPageContent() {
                   connection={activeConnection}
                   className="mt-2 text-xs ui-text-warning leading-relaxed"
                 />
-                <div
-                  className="mt-3 h-1 w-full overflow-hidden rounded-full"
-                  style={{ backgroundColor: "var(--border-default)" }}
-                >
+                {activeScope ? (
+                  // CHORE-2026-11-30-02: en qué paso va y cuánto lleva; el detalle, en el panel de abajo.
+                  <div className="mt-3">
+                    <PersonProgressSummary
+                      scope={activeScope}
+                      startedAt={activeJob?.started_at ?? activeJob?.created_at}
+                    />
+                    <a href="#avance-dossier" className="mt-1 inline-block text-xs font-medium underline">
+                      {t("progress.see_detail")}
+                    </a>
+                  </div>
+                ) : (
                   <div
-                    className="h-full w-1/3 animate-pulse rounded-full"
-                    style={{ backgroundColor: "var(--accent-primary)" }}
-                  />
-                </div>
+                    className="mt-3 h-1 w-full overflow-hidden rounded-full"
+                    style={{ backgroundColor: "var(--border-default)" }}
+                  >
+                    <div
+                      className="h-full w-1/3 animate-pulse rounded-full"
+                      style={{ backgroundColor: "var(--accent-primary)" }}
+                    />
+                  </div>
+                )}
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <JobReconnectButton
                     connection={activeConnection}
@@ -530,7 +545,7 @@ function PersonResearchPageContent() {
         </div>
 
         {viewedJob && viewedScope && viewedOutcome ? (
-          <section aria-label={t("progress.panel_title")}>
+          <section id="avance-dossier" aria-label={t("progress.panel_title")} className="scroll-mt-4">
             <DashboardCard title={t("progress.panel_title")}>
               <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
                 {viewedScope.label ?? viewedJob.meeting_label}
@@ -562,7 +577,13 @@ function PersonResearchPageContent() {
                 </ProgressLiveRegion>
               </div>
               <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <PersonResearchProgress scope={viewedScope} />
+                <PersonResearchProgress
+                  scope={viewedScope}
+                  // Mientras genera, el resumen está en la tarjeta «Generando»: aquí no se repite.
+                  showSummary={!activeScope}
+                  startedAt={viewedJob.started_at ?? viewedJob.created_at}
+                  finishedAt={viewedJob.completed_at}
+                />
                 <div ref={partialsRef} tabIndex={-1} className="min-w-0 rounded-md outline-none focus-visible:ring-2">
                   <PersonResearchPartialResults scope={viewedScope} />
                 </div>

@@ -593,10 +593,21 @@ describe("Personas · S5.4 avance real y resultados parciales", () => {
 
     alimentar(web.frames.slice(0, 4));
     let panel = panelAvance();
-    expect(etapa(panel, "Elaborar el informe con IA")).toBe(t("progress.status.running_ai_report"));
+    // CHORE-2026-11-30-02: el estado ya no repite «Elaborando informe con IA».
+    expect(etapa(panel, "Elaborar el informe con IA")).toBe(t("progress.status.running"));
     expect(within(panel).getByText(t("progress.no_live_web_search"))).toBeInTheDocument();
     expect(within(panel).queryByRole("region", { name: t("progress.report_title") })).not.toBeInTheDocument();
     expect(panel.textContent).not.toMatch(/PDL|%/);
+
+    // La tarjeta «Generando» dice en qué paso va; el panel no repite la barra.
+    const tarjeta = panelGenerando("Ana Prueba")?.closest("[data-generating-card]") as HTMLElement;
+    expect(tarjeta).toBeTruthy();
+    expect(within(tarjeta).getByText(/^Paso \d+ de \d+: Elaborar el informe con IA$/)).toBeInTheDocument();
+    expect(within(tarjeta).getByRole("progressbar", { name: t("progress.bar_aria") })).toBeInTheDocument();
+    expect(within(tarjeta).getByRole("link", { name: t("progress.see_detail") })).toHaveAttribute("href", "#avance-dossier");
+    expect(within(tarjeta).getByText(t("person_research.generating_background"))).toBeInTheDocument();
+    expect(t("person_research.generating_background")).not.toMatch(/Podés|cambiás/);
+    expect(within(panel).queryByRole("progressbar")).not.toBeInTheDocument();
 
     alimentar(web.frames.slice(4));
     await settle();
