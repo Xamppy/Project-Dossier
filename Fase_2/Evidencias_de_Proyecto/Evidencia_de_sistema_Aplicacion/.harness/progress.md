@@ -44,6 +44,15 @@ instancia de 3000/8000): en curso en escritorio y móvil, y terminado. El «ante
 - Quedan textos con voseo en `es` fuera de este flujo (Calendario y Resumen: «Conectá», «Tocá»,
   «actualizá», «Reiniciá», «Pegá»).
 - En el worktree, `next build` necesitó `npm ci` (con `node_modules` enlazado falla Turbopack).
+- Segunda vuelta, a pedido de DG tras verlo en su instancia: todo el avance va en **una sola caja**.
+  «Generando dossier de…», el aviso de conexión, el paso actual con la barra y el tiempo,
+  «Reconectar»/«Cancelar», las etapas y los perfiles viven en el panel «Avance y resultados»
+  (`#avance-dossier`); en el formulario solo queda el enlace «Ver el detalle paso a paso». El panel
+  aparece apenas empieza a generar, aunque todavía no haya progreso por etapas (barra indeterminada).
+  Además se quitó la **vista previa del informe** en Personas (`showReport={false}`, la misma prop que
+  ya usaba Calendario): el informe se lee en el dossier guardado. Los perfiles se mantienen porque son
+  lo que queda si el informe falla (CA16). Calendario no cambia. Pruebas de `page.test.tsx` (CA9,
+  CA14, CA15, CA18) actualizadas primero en rojo: cambio de especificación pedido por DG.
 
 **Pendiente.** Revisión del segundo integrante. Sin push ni PR (no se pidió).
 
