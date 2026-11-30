@@ -67,16 +67,11 @@ export function agentStatusText(t: T, entry: DossierAgentProgressEntry): string 
   }
 }
 
-export function stageStatusText(
-  t: T,
-  entry: DossierStageProgressEntry,
-  source: DossierPersonResearchSource,
-): string {
+export function stageStatusText(t: T, entry: DossierStageProgressEntry): string {
   switch (entry.status) {
     case "running":
-      return entry.stage_id === "person.context_analysis" && source === "gemini_web"
-        ? t("progress.status.running_ai_report")
-        : t("progress.status.running");
+      // El nombre de la etapa ya dice qué se hace: el estado no lo repite.
+      return t("progress.status.running");
     case "completed":
       if (entry.used_in_final === false) return t("progress.status.not_used_in_final");
       return completedText(t, entry.reason_code);

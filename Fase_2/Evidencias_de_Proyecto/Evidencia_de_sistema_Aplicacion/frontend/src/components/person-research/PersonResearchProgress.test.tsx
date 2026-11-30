@@ -1,5 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTranslator } from "@/i18n";
 import type { DossierPersonProgressScope } from "@/lib/dossier-api";
 import { jobAfterFrames, jobFromFinalSnapshot, personScopeOf } from "@/test/progress-state";
@@ -57,7 +57,8 @@ describe("PersonResearchProgress · etapas que declara el servidor", () => {
     const { container, rerender } = render(
       <PersonResearchProgress scope={personScopeOf(jobAfterFrames("personas-web-publica", 4))} />,
     );
-    expect(stageText("Elaborar el informe con IA")).toBe(t("progress.status.running_ai_report"));
+    // CHORE-2026-11-30-02: el estado ya no repite el nombre de la etapa.
+    expect(stageText("Elaborar el informe con IA")).toBe(t("progress.status.running"));
     expect(screen.getByText(t("progress.no_live_web_search"))).toBeInTheDocument();
     expect(screen.getAllByRole("listitem")).toHaveLength(4);
     expect(container.textContent).not.toMatch(/PDL|perfil|%|página|navega/i);
@@ -143,5 +144,79 @@ describe("PersonResearchProgress · etapas que declara el servidor", () => {
       />,
     );
     expect(screen.getByText("Guardar el dossier · Falló · no se obtuvo un informe válido")).toBeInTheDocument();
+  });
+});
+
+// CHORE-2026-11-30-02: qué paso va, cuánto lleva y qué significa cada estado.
+describe("PersonResearchProgress · avance más claro", () => {
+  afterEach(() => vi.useRealTimers());
+
+  const webEnCurso = () => personScopeOf(jobAfterFrames("personas-web-publica", 4));
+
+  function conEtapas(
+    scope: DossierPersonProgressScope,
+    cambios: Partial<Record<string, Partial<DossierPersonProgressScope["stages"][number]>>>,
+  ): DossierPersonProgressScope {
+    return { ...scope, stages: scope.stages.map((s) => ({ ...s, ...(cambios[s.stage_id] ?? {}) })) };
+  }
+
+  it("resume la etapa en curso como «paso X de N» con una barra que mide las etapas resueltas", () => {
+    const scope = webEnCurso();
+    const total = scope.stages.length;
+    const index = scope.stages.findIndex((s) => s.status === "running");
+    const resolved = scope.stages.filter((s) => s.status !== "pending" && s.status !== "running").length;
+    render(<PersonResearchProgress scope={scope} />);
+
+    const paso = t("progress.current_step", { current: index + 1, total, stage: "Elaborar el informe con IA" });
+    expect(screen.getByText(paso)).toBeInTheDocument();
+    const bar = screen.getByRole("progressbar", { name: t("progress.bar_aria") });
+    expect(bar).toHaveAttribute("aria-valuemax", String(total));
+    expect(bar).toHaveAttribute("aria-valuenow", String(resolved));
+    expect(bar).toHaveAttribute("aria-valuetext", paso);
+  });
+
+  it("la etapa activa se destaca, sin subtítulos bajo ninguna etapa (DG: solo lo necesario)", () => {
+    const scope = conEtapas(webEnCurso(), {
+      "person.cache_lookup": { status: "skipped", reason_code: "force_refresh" },
+    });
+    const { container } = render(<PersonResearchProgress scope={scope} />);
+    const activa = stageRow("Elaborar el informe con IA");
+    expect(activa).toHaveAttribute("aria-current", "step");
+    expect(activa).toHaveAttribute("data-active", "true");
+    expect(stageRow("Guardar el dossier")).not.toHaveAttribute("data-active");
+    expect(container.querySelector("[data-stage-hint], [data-stage-explain]")).toBeNull();
+    for (const row of screen.getAllByRole("listitem")) expect(row.querySelectorAll("p")).toHaveLength(1);
+  });
+
+  it("muestra el tiempo transcurrido y lo actualiza cada segundo mientras corre", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-30T12:01:15Z"));
+    render(<PersonResearchProgress scope={webEnCurso()} startedAt="2026-11-30T12:00:00Z" />);
+    expect(screen.getByText(t("progress.elapsed", { time: "1:15" }))).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByText(t("progress.elapsed", { time: "1:16" }))).toBeInTheDocument();
+  });
+
+  it("al terminar, la barra queda completa y se muestra la duración", () => {
+    const scope = personScopeOf(jobFromFinalSnapshot("personas-web-publica"));
+    render(
+      <PersonResearchProgress
+        scope={scope}
+        startedAt="2026-11-30T12:00:00Z"
+        finishedAt="2026-11-30T12:00:48Z"
+      />,
+    );
+    expect(screen.getByText(t("progress.duration", { time: "0:48" }))).toBeInTheDocument();
+    const bar = screen.getByRole("progressbar", { name: t("progress.bar_aria") });
+    expect(bar).toHaveAttribute("aria-valuenow", String(scope.stages.length));
+    expect(screen.queryByText(/^Paso \d/)).not.toBeInTheDocument();
+  });
+
+  it("sin el resumen (lo muestra otra tarjeta) no repite barra ni paso", () => {
+    render(<PersonResearchProgress scope={webEnCurso()} showSummary={false} />);
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Paso \d/)).not.toBeInTheDocument();
   });
 });

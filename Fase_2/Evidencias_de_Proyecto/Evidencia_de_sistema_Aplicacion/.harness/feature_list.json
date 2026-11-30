@@ -2652,6 +2652,27 @@
       ],
       "notes": "Registrada el 2026-11-30: GDELT está saturado y NewsAPI casi no trae prensa chilena. El RSS de búsqueda de Google Noticias (hl=es-419, gl=CL) respondió en menos de 1 s con medios chilenos. Formato documentado por la comunidad, no API oficial; los enlaces pasan por news.google.com. Alcance: adaptador sin clave, activo por defecto en todos los planes, empresas y personas, sin créditos extra ni límite diario. GDELT se mantiene.",
       "owner_session": "DG (agente)"
+    },
+    {
+      "id": "CHORE-2026-11-30-02",
+      "sprint": 4,
+      "title": "Avance de la generación de un dossier más claro en el frontend",
+      "status": "review",
+      "owner": "DG",
+      "area": "frontend",
+      "activity": "A2",
+      "objective": "OE6",
+      "gap": null,
+      "due": "2026-12-04",
+      "depends_on": [],
+      "blocks": [],
+      "trello": null,
+      "branch": "feat/CHORE-2026-11-30-02-avance-dossier",
+      "evidence": [
+        "frontend/src/lib/progress-steps.test.ts, PersonResearchProgress.test.tsx y person-research/page.test.tsx primero en rojo; Vitest 922 en verde, eslint 0 errores, qa.py --full en verde con build; revisado en el navegador con backend simulado y en la instancia local de DG"
+      ],
+      "notes": "Registrada el 2026-11-30 tras ver un dossier de persona en curso: la barra de la tarjeta «Generando» no dice etapa ni avance; la tarjeta «Avance y resultados» repite el nombre y queda separada; la etapa activa apenas se distingue; el estado repite el nombre de la etapa («Elaborando informe con IA»); «Sin coincidencias» u «Omitido» no explican qué significan para el dossier; hay voseo («Podés», «cambiás»). Alcance: solo frontend, con los datos de progreso que ya llegan (etapa actual destacada, paso X de N, tiempo transcurrido, explicación corta por estado), textos en los siete catálogos. Fuera de alcance: backend y contrato de progreso.",
+      "owner_session": "DG (agente)"
     }
   ]
 }

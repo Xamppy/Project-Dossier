@@ -18,7 +18,7 @@ import {
 } from "@/lib/dossier-api";
 import { classifyJobOutcome } from "@/lib/dossier-job-outcome";
 import JobOutcomeNotice, { ProgressLiveRegion, progressMilestone } from "@/components/dossier/JobOutcomeNotice";
-import PersonResearchProgress from "@/components/person-research/PersonResearchProgress";
+import PersonResearchProgress, { PersonProgressSummary } from "@/components/person-research/PersonResearchProgress";
 import PersonResearchPartialResults from "@/components/person-research/PersonResearchPartialResults";
 import { resolveDossierOutputLanguage } from "@/lib/resolve-output-language";
 import { translateApiErrorMessage } from "@/lib/translate-backend-message";
@@ -110,6 +110,7 @@ function PersonResearchPageContent() {
   const viewedScope =
     viewedJob?.progress?.scopes.find((s): s is DossierPersonProgressScope => s.kind === "person") ?? null;
   const viewedOutcome = viewedJob && viewedScope ? classifyJobOutcome(viewedJob) : null;
+  const activeScope = isGenerating && viewedJob === activeJob ? viewedScope : null;
   const jobParam = searchParams.get("job");
 
   // «Ver información disponible» desde un aviso abre esa ejecución aquí (?job=).
@@ -426,49 +427,12 @@ function PersonResearchPageContent() {
             {error ? <p className="text-sm text-red-400">{error}</p> : null}
 
             {isGenerating ? (
-              <div
-                className="rounded-lg border px-4 py-3 text-sm"
-                style={{ borderColor: "var(--border-default)", color: "var(--text-secondary)" }}
-              >
-                <p className="font-medium" style={{ color: "var(--text-primary)" }}>
-                  {t("person_research.generating_title", {
-                    name: activeJob?.meeting_label || fullName.trim(),
-                  })}
-                </p>
-                <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-                  {t("person_research.generating_background")}
-                </p>
-                <JobConnectionNotice
-                  connection={activeConnection}
-                  className="mt-2 text-xs ui-text-warning leading-relaxed"
-                />
-                <div
-                  className="mt-3 h-1 w-full overflow-hidden rounded-full"
-                  style={{ backgroundColor: "var(--border-default)" }}
-                >
-                  <div
-                    className="h-full w-1/3 animate-pulse rounded-full"
-                    style={{ backgroundColor: "var(--accent-primary)" }}
-                  />
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <JobReconnectButton
-                    connection={activeConnection}
-                    onResync={() => {
-                      if (activeJob) void resyncJob(activeJob.id);
-                    }}
-                    className="rounded-md px-2 py-1 text-xs font-medium underline transition hover:opacity-80"
-                  />
-                  <button
-                    type="button"
-                    className="ui-hover-danger rounded-md px-2 py-1 text-xs font-medium transition"
-                    style={{ color: "var(--status-error)" }}
-                    onClick={() => void handleCancelGeneration()}
-                  >
-                    {t("person_research.cancel")}
-                  </button>
-                </div>
-              </div>
+              // El avance (paso, barra, etapas y «Cancelar») vive en una sola caja: el panel de abajo.
+              <p className="border-t pt-4 text-sm" style={{ borderColor: "var(--border-default)" }}>
+                <a href="#avance-dossier" className="font-medium underline" style={{ color: "var(--accent-from)" }}>
+                  {t("progress.see_detail")}
+                </a>
+              </p>
             ) : (
               <div
                 className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:flex-wrap sm:items-center"
@@ -529,44 +493,110 @@ function PersonResearchPageContent() {
           </div>
         </div>
 
-        {viewedJob && viewedScope && viewedOutcome ? (
-          <section aria-label={t("progress.panel_title")}>
+        {viewedJob && (isGenerating || (viewedScope && viewedOutcome)) ? (
+          <section id="avance-dossier" aria-label={t("progress.panel_title")} className="scroll-mt-4">
             <DashboardCard title={t("progress.panel_title")}>
-              <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
-                {viewedScope.label ?? viewedJob.meeting_label}
-              </p>
-              <div className="mt-3">
-                <ProgressLiveRegion message={progressMilestone(t, viewedOutcome, viewedJob.progress)}>
-                  {viewedOutcome.kind !== "in_progress" ? (
-                    <JobOutcomeNotice outcome={viewedOutcome}>
-                      {(viewedOutcome.kind === "complete" || viewedOutcome.kind === "partial") &&
-                      viewedOutcome.savedHref ? (
-                        <Link href={viewedOutcome.savedHref} className="font-semibold underline">
-                          {t("dossier_jobs.view_dossier")}
-                        </Link>
-                      ) : null}
-                      {viewedOutcome.kind === "failed_with_partial" ? (
-                        <button
-                          type="button"
-                          className="font-semibold underline"
-                          onClick={() => {
-                            partialsRef.current?.focus();
-                            partialsRef.current?.scrollIntoView?.({ block: "nearest" });
-                          }}
-                        >
-                          {t("progress.view_available")}
-                        </button>
-                      ) : null}
-                    </JobOutcomeNotice>
-                  ) : null}
-                </ProgressLiveRegion>
-              </div>
-              <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                <PersonResearchProgress scope={viewedScope} />
-                <div ref={partialsRef} tabIndex={-1} className="min-w-0 rounded-md outline-none focus-visible:ring-2">
-                  <PersonResearchPartialResults scope={viewedScope} />
+              {isGenerating ? (
+                <div
+                  data-generating-card
+                  className="text-sm"
+                  style={{ color: "var(--text-secondary)" }}
+                >
+                  <p className="font-medium" style={{ color: "var(--text-primary)" }}>
+                    {t("person_research.generating_title", {
+                      name: activeJob?.meeting_label || fullName.trim(),
+                    })}
+                  </p>
+                  <JobConnectionNotice
+                    connection={activeConnection}
+                    className="mt-2 text-xs ui-text-warning leading-relaxed"
+                  />
+                  {activeScope ? (
+                    // CHORE-2026-11-30-02: paso actual, barra y tiempo, en la misma caja que las etapas.
+                    <div className="mt-3">
+                      <PersonProgressSummary
+                        scope={activeScope}
+                        startedAt={activeJob?.started_at ?? activeJob?.created_at}
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className="mt-3 h-1 w-full overflow-hidden rounded-full"
+                      style={{ backgroundColor: "var(--border-default)" }}
+                    >
+                      <div
+                        className="h-full w-1/3 animate-pulse rounded-full"
+                        style={{ backgroundColor: "var(--accent-primary)" }}
+                      />
+                    </div>
+                  )}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <JobReconnectButton
+                      connection={activeConnection}
+                      onResync={() => {
+                        if (activeJob) void resyncJob(activeJob.id);
+                      }}
+                      className="rounded-md px-2 py-1 text-xs font-medium underline transition hover:opacity-80"
+                    />
+                    <button
+                      type="button"
+                      className="ui-hover-danger rounded-md px-2 py-1 text-xs font-medium transition"
+                      style={{ color: "var(--status-error)" }}
+                      onClick={() => void handleCancelGeneration()}
+                    >
+                      {t("person_research.cancel")}
+                    </button>
+                  </div>
                 </div>
-              </div>
+              ) : viewedScope ? (
+                <p className="text-sm font-medium" style={{ color: "var(--text-primary)" }}>
+                  {viewedScope.label ?? viewedJob.meeting_label}
+                </p>
+              ) : null}
+              {viewedScope && viewedOutcome ? (
+                <>
+                  <div className="mt-3">
+                    <ProgressLiveRegion message={progressMilestone(t, viewedOutcome, viewedJob.progress)}>
+                      {viewedOutcome.kind !== "in_progress" ? (
+                        <JobOutcomeNotice outcome={viewedOutcome}>
+                          {(viewedOutcome.kind === "complete" || viewedOutcome.kind === "partial") &&
+                          viewedOutcome.savedHref ? (
+                            <Link href={viewedOutcome.savedHref} className="font-semibold underline">
+                              {t("dossier_jobs.view_dossier")}
+                            </Link>
+                          ) : null}
+                          {viewedOutcome.kind === "failed_with_partial" ? (
+                            <button
+                              type="button"
+                              className="font-semibold underline"
+                              onClick={() => {
+                                partialsRef.current?.focus();
+                                partialsRef.current?.scrollIntoView?.({ block: "nearest" });
+                              }}
+                            >
+                              {t("progress.view_available")}
+                            </button>
+                          ) : null}
+                        </JobOutcomeNotice>
+                      ) : null}
+                    </ProgressLiveRegion>
+                  </div>
+                  <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <PersonResearchProgress
+                      scope={viewedScope}
+                      // Mientras genera, el resumen está en la tarjeta «Generando»: aquí no se repite.
+                      showSummary={!activeScope}
+                      startedAt={viewedJob.started_at ?? viewedJob.created_at}
+                      finishedAt={viewedJob.completed_at}
+                    />
+                    <div ref={partialsRef} tabIndex={-1} className="min-w-0 rounded-md outline-none focus-visible:ring-2">
+                      {/* Sin vista previa del informe (CHORE-2026-11-30-02): se lee en el dossier guardado.
+                          Los perfiles sí, porque son lo que queda si el informe falla. */}
+                      <PersonResearchPartialResults scope={viewedScope} showReport={false} />
+                    </div>
+                  </div>
+                </>
+              ) : null}
             </DashboardCard>
           </section>
         ) : null}

@@ -143,7 +143,7 @@ const messages = {
     "Prepara una reunión o una revisión rápida: localiza la empresa en registros públicos, confírmala y guarda el dossier en Mis dossiers.",
   "corporate_page.generating_title": "Generando dossier de {name}…",
   "corporate_page.generating_background":
-    "Podés quedarte aquí o navegar por la app. Si cambiás de página, el progreso aparece abajo a la derecha.",
+    "Puedes quedarte aquí o seguir usando la app. Si cambias de página, verás el avance abajo a la derecha.",
   "corporate_page.already_generating": "Ya hay un dossier en curso.",
   "corporate_page.cancel_error": "No se pudo cancelar la generación.",
   "generate.error.query_min": "Tiene que ingresar un nombre de empresa válido.",
@@ -211,7 +211,7 @@ const messages = {
   "person_research.submitting": "Generando informe…",
   "person_research.generating_title": "Generando dossier de {name}…",
   "person_research.generating_background":
-    "Podés quedarte aquí o navegar por la app. Si cambiás de página, el progreso aparece abajo a la derecha.",
+    "Puedes quedarte aquí o seguir usando la app. Si cambias de página, verás el avance abajo a la derecha.",
   "person_research.cancel": "Cancelar",
   "person_research.cancel_error": "No se pudo cancelar la generación.",
   "person_research.already_generating": "Ya hay un dossier en curso.",
@@ -227,27 +227,27 @@ const messages = {
   "person_research.section_analysis": "Informe ejecutivo",
   "person_research.analysis_web_badge":
     "Incluye fuentes públicas en la web. Verifica afirmaciones y enlaces antes de decidir.",
-  "person_research.no_analysis": "No se generó informe. Revisá los avisos o probá otra búsqueda.",
+  "person_research.no_analysis": "No se generó informe. Revisa los avisos o prueba otra búsqueda.",
   "person_research.saved_title": "Guardado en Mis Dossiers",
   "person_research.cache_badge": "Caché",
   "person_research.saved_body":
-    "Este informe quedó registrado en tu organización. Podés abrirlo cuando quieras desde el listado.",
+    "Este informe quedó registrado en tu organización. Puedes abrirlo cuando quieras desde el listado.",
   "person_research.saved_open": "Abrir dossier",
   "person_research.saved_list": "Ir a Mis Dossiers",
   "person_research.toggle_raw": "Mostrar / ocultar JSON",
   "person_research.result_title": "Resultado",
   "person_research.result_success":
-    "Informe listo. Podés abrirlo en Mis Dossiers o seguir en esta página.",
+    "Informe listo. Puedes abrirlo en Mis Dossiers o seguir en esta página.",
   "person_research.result_partial":
-    "La búsqueda terminó con datos limitados. Revisá los avisos y probá con LinkedIn o email corporativo.",
+    "La búsqueda terminó con datos limitados. Revisa los avisos y prueba con LinkedIn o email corporativo.",
   "person_research.result_empty":
-    "No encontramos un perfil verificable con los datos ingresados. Ajustá los filtros e intentá de nuevo.",
+    "No encontramos un perfil verificable con los datos ingresados. Ajusta los filtros e inténtalo de nuevo.",
   "person_research.warn_no_profile":
-    "No se encontró perfil verificable. Probá con email corporativo, URL de LinkedIn o el nombre exacto de la empresa.",
+    "No se encontró perfil verificable. Prueba con email corporativo, URL de LinkedIn o el nombre exacto de la empresa.",
   "person_research.warn_no_linkedin":
     "PDL devolvió un perfil sin enlace de LinkedIn; el informe puede quedar incompleto.",
   "person_research.warn_profile_found": "PDL encontró un perfil coincidente.",
-  "person_research.warn_rate_limit": "PDL alcanzó el límite de solicitudes. Esperá un momento y reintentá.",
+  "person_research.warn_rate_limit": "PDL alcanzó el límite de solicitudes. Espera un momento y vuelve a intentarlo.",
   "person_research.show_technical": "Ver detalles técnicos",
   "person_research.hide_technical": "Ocultar detalles técnicos",
   "person_research.disclaimer": "Contrasta con fuentes independientes antes de decidir.",
@@ -736,7 +736,6 @@ const messages = {
   "progress.status.running": "En curso",
   "progress.status.running_agent": "Consultando",
   "progress.status.running_synthesis": "Preparando resumen",
-  "progress.status.running_ai_report": "Elaborando informe con IA",
   "progress.status.completed": "Listo",
   "progress.status.skipped": "Omitido",
   "progress.status.failed": "Falló",
@@ -801,6 +800,11 @@ const messages = {
   "progress.announce.report": "Ya hay un informe disponible como vista previa.",
   "progress.no_profile_name": "Perfil sin nombre",
   "progress.unnamed_person": "Persona {index}",
+  "progress.current_step": "Paso {current} de {total}: {stage}",
+  "progress.bar_aria": "Avance de la generación",
+  "progress.elapsed": "Tiempo transcurrido: {time}",
+  "progress.duration": "Duración: {time}",
+  "progress.see_detail": "Ver el detalle paso a paso",
   "person_research.eta_estimate": "~{seconds} s (estimación)",
   "notifications.aria": "Notificaciones",
   "notifications.title": "Notificaciones",
@@ -1059,7 +1063,8 @@ const messages = {
   "theme.light": "Claro",
   "theme.system": "Sistema",
   "settings.expiry": "Retención de dossiers",
-  "settings.expiry_fixed": "Los dossiers y sus datos se borran automáticamente {hours} horas después de generarse. Los de una reunión del calendario, {hours} horas después de que empieza la reunión.",
+  "settings.expiry_fixed": "Los dossiers y sus datos se borran automáticamente {hours} horas después de generarse. Los de una reunión del calendario, {hours} horas después de que empieza la reunión.",
+
   "access.title": "Tu dossier",
   "access.subtitle": "Este enlace abre un solo dossier, una sola vez.",
   "access.open": "Ver dossier",

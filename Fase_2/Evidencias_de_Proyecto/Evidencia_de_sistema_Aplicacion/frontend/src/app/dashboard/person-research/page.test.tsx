@@ -556,7 +556,8 @@ describe("Personas · S5.4 avance real y resultados parciales", () => {
     await settle();
     panel = panelAvance();
     expect(panelGenerando("Ana Prueba")).not.toBeInTheDocument();
-    expect(within(panel).getByRole("region", { name: t("progress.report_title") })).toBeInTheDocument();
+    // CHORE-2026-11-30-02: sin vista previa del informe en Personas; se lee en el dossier guardado.
+    expect(within(panel).queryByRole("region", { name: t("progress.report_title") })).not.toBeInTheDocument();
     expect(within(panel).getByText(t("dossier_jobs.ready"))).toBeInTheDocument();
     expect(within(panel).getByRole("link", { name: t("dossier_jobs.view_dossier") })).toHaveAttribute(
       "href",
@@ -593,16 +594,36 @@ describe("Personas · S5.4 avance real y resultados parciales", () => {
 
     alimentar(web.frames.slice(0, 4));
     let panel = panelAvance();
-    expect(etapa(panel, "Elaborar el informe con IA")).toBe(t("progress.status.running_ai_report"));
+    // CHORE-2026-11-30-02: el estado ya no repite «Elaborando informe con IA».
+    expect(etapa(panel, "Elaborar el informe con IA")).toBe(t("progress.status.running"));
     expect(within(panel).getByText(t("progress.no_live_web_search"))).toBeInTheDocument();
     expect(within(panel).queryByRole("region", { name: t("progress.report_title") })).not.toBeInTheDocument();
     expect(panel.textContent).not.toMatch(/PDL|%/);
 
+    // Todo en una caja: «Generando», el paso actual, la barra, las etapas y «Cancelar»
+    // viven en el panel de avance, sin una segunda tarjeta en el formulario.
+    const tarjeta = panelGenerando("Ana Prueba")?.closest("[data-generating-card]") as HTMLElement;
+    expect(tarjeta).toBeTruthy();
+    expect(panel).toContainElement(tarjeta);
+    expect(within(panel).getByText(/^Paso \d+ de \d+: Elaborar el informe con IA$/)).toBeInTheDocument();
+    expect(within(panel).getAllByRole("progressbar", { name: t("progress.bar_aria") })).toHaveLength(1);
+    expect(within(panel).getByRole("list", { name: t("progress.stages_aria", { name: "Ana Prueba" }) })).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: t("person_research.cancel") })).toBeInTheDocument();
+    // Sin subtítulos (DG): ni el texto de «puedes navegar» ni frases bajo las etapas.
+    expect(within(panel).queryByText(t("person_research.generating_background"))).not.toBeInTheDocument();
+    expect(t("person_research.generating_background")).not.toMatch(/Podés|cambiás/);
+    expect(screen.getAllByRole("progressbar")).toHaveLength(1);
+    // En el formulario queda solo un enlace al avance.
+    expect(screen.getByRole("link", { name: t("progress.see_detail") })).toHaveAttribute("href", "#avance-dossier");
+    expect(panel).not.toContainElement(screen.getByRole("link", { name: t("progress.see_detail") }));
+
     alimentar(web.frames.slice(4));
     await settle();
     panel = panelAvance();
-    const report = within(panel).getByRole("region", { name: t("progress.report_title") });
-    expect(within(report).getByText(t("progress.provenance.model_only"))).toBeInTheDocument();
+    // CHORE-2026-11-30-02: el informe no se previsualiza en Personas, tampoco al terminar.
+    expect(within(panel).queryByRole("region", { name: t("progress.report_title") })).not.toBeInTheDocument();
+    expect(within(panel).queryByText(t("progress.provenance.model_only"))).not.toBeInTheDocument();
+    expect(within(panel).getByRole("list", { name: t("progress.stages_aria", { name: "Ana Prueba" }) })).toBeInTheDocument();
   });
 
   it("CA18 · restores_selected_person_result_and_mode · cambiar el selector no reinterpreta la ejecución consultada", async () => {
@@ -659,7 +680,8 @@ describe("Personas · S5.4 avance real y resultados parciales", () => {
     rerender(<Pantalla enPersonas={false} />);
     rerender(<Pantalla />);
     await settle();
-    expect(within(panelAvance()).getByRole("region", { name: t("progress.report_title") })).toBeInTheDocument();
+    expect(within(panelAvance()).getByText(t("dossier_jobs.ready"))).toBeInTheDocument();
+    expect(within(panelAvance()).getByRole("region", { name: t("progress.profiles_title") })).toBeInTheDocument();
   });
 
   it("CA19 · renders_cached_person_result_without_fabricated_steps · la caché se presenta como resultado guardado de antes", async () => {
@@ -709,7 +731,11 @@ describe("Personas · S5.4 avance real y resultados parciales", () => {
     expect(within(generando).getByText(t("dossier_jobs.connection_lost"))).toBeInTheDocument();
     const panel = panelAvance();
     expect(within(panel).getByRole("region", { name: t("progress.profiles_title") })).toBeInTheDocument();
-    expect(within(panel).queryByText(t("dossier_jobs.connection_lost"))).not.toBeInTheDocument();
+    // Todo va en una caja (CHORE-2026-11-30-02): el corte sale una vez, junto a «Generando»,
+    // y no en las etapas ni en el resultado.
+    expect(within(panel).getAllByText(t("dossier_jobs.connection_lost"))).toHaveLength(1);
+    const etapas = within(panel).getByRole("list", { name: t("progress.stages_aria", { name: "Ana Prueba" }) });
+    expect(within(etapas).queryByText(t("dossier_jobs.connection_lost"))).not.toBeInTheDocument();
     expect(within(panel).queryByText(t("dossier_jobs.failed"))).not.toBeInTheDocument();
   });
 
