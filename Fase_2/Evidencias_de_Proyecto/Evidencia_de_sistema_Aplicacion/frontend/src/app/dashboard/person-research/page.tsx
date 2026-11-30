@@ -507,9 +507,6 @@ function PersonResearchPageContent() {
                       name: activeJob?.meeting_label || fullName.trim(),
                     })}
                   </p>
-                  <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
-                    {t("person_research.generating_background")}
-                  </p>
                   <JobConnectionNotice
                     connection={activeConnection}
                     className="mt-2 text-xs ui-text-warning leading-relaxed"

@@ -9,9 +9,9 @@
  * pública el trabajo es una llamada a la IA sin buscador: se dice así y no se
  * muestran búsquedas, páginas ni fuentes que no ocurren.
  *
- * CHORE-2026-11-30-02: un resumen «paso X de N» con barra y tiempo transcurrido,
- * la etapa activa destacada con lo que está pasando, y una frase que explica los
- * estados que no se entienden solos («Sin coincidencias», «Omitido»).
+ * CHORE-2026-11-30-02: un resumen «paso X de N» con barra y tiempo transcurrido y
+ * la etapa activa destacada. Sin subtítulos bajo las etapas: DG pidió dejar solo
+ * lo necesario.
  */
 import type { DossierPersonProgressScope, DossierStageProgressEntry } from "@/lib/dossier-api";
 import { formatElapsed, summarizeStages, useElapsedSeconds } from "@/lib/progress-steps";
@@ -19,8 +19,6 @@ import { useTranslation } from "@/providers/PreferencesProvider";
 import {
   ProgressGlyph,
   entryTone,
-  stageExplanation,
-  stageHint,
   stageLabel,
   stageStatusText,
   toneColor,
@@ -124,7 +122,6 @@ function StageRow({ stage, source }: { stage: DossierStageProgressEntry; source:
   const { t } = useTranslation();
   const tone = entryTone(stage);
   const active = stage.status === "running";
-  const explanation = active ? null : stageExplanation(t, stage);
   return (
     <li
       data-status={stage.status}
@@ -162,16 +159,6 @@ function StageRow({ stage, source }: { stage: DossierStageProgressEntry; source:
             {stageStatusText(t, stage)}
           </span>
         </p>
-        {active ? (
-          <p data-stage-hint className="mt-0.5 text-xs" style={{ color: "var(--text-secondary)" }}>
-            {stageHint(t, stage.stage_id, source)}
-          </p>
-        ) : null}
-        {explanation ? (
-          <p data-stage-explain className="mt-0.5 text-[11px] leading-snug" style={{ color: "var(--text-subtle)" }}>
-            {explanation}
-          </p>
-        ) : null}
       </div>
     </li>
   );

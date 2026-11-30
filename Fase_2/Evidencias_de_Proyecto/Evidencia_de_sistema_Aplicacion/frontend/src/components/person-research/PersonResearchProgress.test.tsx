@@ -175,38 +175,17 @@ describe("PersonResearchProgress · avance más claro", () => {
     expect(bar).toHaveAttribute("aria-valuetext", paso);
   });
 
-  it("la etapa activa se destaca y explica qué está pasando; las pendientes no", () => {
-    render(<PersonResearchProgress scope={webEnCurso()} />);
+  it("la etapa activa se destaca, sin subtítulos bajo ninguna etapa (DG: solo lo necesario)", () => {
+    const scope = conEtapas(webEnCurso(), {
+      "person.cache_lookup": { status: "skipped", reason_code: "force_refresh" },
+    });
+    const { container } = render(<PersonResearchProgress scope={scope} />);
     const activa = stageRow("Elaborar el informe con IA");
     expect(activa).toHaveAttribute("aria-current", "step");
     expect(activa).toHaveAttribute("data-active", "true");
-    expect(within(activa).getByText(t("progress.hint.person.context_analysis_web"))).toBeInTheDocument();
-    const pendiente = stageRow("Guardar el dossier");
-    expect(pendiente).not.toHaveAttribute("data-active");
-    expect(pendiente.querySelector("[data-stage-explain]")).toBeNull();
-  });
-
-  it("«Sin coincidencias» en prensa y «Omitido» por búsqueda nueva explican qué significan para el dossier", () => {
-    const scope = conEtapas(webEnCurso(), {
-      "person.cache_lookup": { status: "skipped", reason_code: "force_refresh" },
-      "person.press_search": { status: "completed", reason_code: "no_matches" },
-    });
-    if (!scope.stages.some((s) => s.stage_id === "person.press_search")) {
-      scope.stages.splice(1, 0, {
-        stage_id: "person.press_search",
-        status: "completed",
-        reason_code: "no_matches",
-        revision: 1,
-        timestamp: null,
-      });
-    }
-    render(<PersonResearchProgress scope={scope} />);
-    expect(
-      stageRow("Buscar menciones en prensa").querySelector("[data-stage-explain]")?.textContent,
-    ).toBe(t("progress.explain.press_no_matches"));
-    expect(
-      stageRow("Buscar un resultado guardado").querySelector("[data-stage-explain]")?.textContent,
-    ).toBe(t("progress.explain.force_refresh"));
+    expect(stageRow("Guardar el dossier")).not.toHaveAttribute("data-active");
+    expect(container.querySelector("[data-stage-hint], [data-stage-explain]")).toBeNull();
+    for (const row of screen.getAllByRole("listitem")) expect(row.querySelectorAll("p")).toHaveLength(1);
   });
 
   it("muestra el tiempo transcurrido y lo actualiza cada segundo mientras corre", () => {

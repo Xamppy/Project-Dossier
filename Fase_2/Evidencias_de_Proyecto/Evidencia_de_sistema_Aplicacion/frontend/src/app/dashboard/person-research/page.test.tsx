@@ -609,7 +609,8 @@ describe("Personas · S5.4 avance real y resultados parciales", () => {
     expect(within(panel).getAllByRole("progressbar", { name: t("progress.bar_aria") })).toHaveLength(1);
     expect(within(panel).getByRole("list", { name: t("progress.stages_aria", { name: "Ana Prueba" }) })).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: t("person_research.cancel") })).toBeInTheDocument();
-    expect(within(tarjeta).getByText(t("person_research.generating_background"))).toBeInTheDocument();
+    // Sin subtítulos (DG): ni el texto de «puedes navegar» ni frases bajo las etapas.
+    expect(within(panel).queryByText(t("person_research.generating_background"))).not.toBeInTheDocument();
     expect(t("person_research.generating_background")).not.toMatch(/Podés|cambiás/);
     expect(screen.getAllByRole("progressbar")).toHaveLength(1);
     // En el formulario queda solo un enlace al avance.

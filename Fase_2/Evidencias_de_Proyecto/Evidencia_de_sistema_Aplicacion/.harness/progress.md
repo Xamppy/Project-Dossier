@@ -53,6 +53,12 @@ instancia de 3000/8000): en curso en escritorio y móvil, y terminado. El «ante
   ya usaba Calendario): el informe se lee en el dossier guardado. Los perfiles se mantienen porque son
   lo que queda si el informe falla (CA16). Calendario no cambia. Pruebas de `page.test.tsx` (CA9,
   CA14, CA15, CA18) actualizadas primero en rojo: cambio de especificación pedido por DG.
+- Tercera vuelta, a pedido de DG («tiene mucha info, deja solo lo necesario»): se quitaron los
+  subtítulos. Ya no hay frase bajo la etapa activa (`progress.hint.*`) ni explicación bajo los estados
+  (`progress.explain.*`): se borraron `stageHint`, `stageExplanation`, sus 21 textos en los seis
+  catálogos y la prueba que los pedía. También sale el texto «Puedes quedarte aquí…» del panel de
+  Personas (la clave sigue: la usan Empresas y el detalle corporativo). Se mantiene la línea de
+  modalidad («Web pública / sin búsqueda web en vivo»), que exige CA15.
 
 **Pendiente.** Revisión del segundo integrante. Sin push ni PR (no se pidió).
 
