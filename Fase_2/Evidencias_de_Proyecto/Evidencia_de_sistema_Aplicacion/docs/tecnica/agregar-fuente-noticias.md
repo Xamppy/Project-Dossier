@@ -25,8 +25,16 @@ el sistema:
 6. Cobra los **créditos extra** de las fuentes que respondieron. Si una falla, el dossier sale
    igual y esa fuente no se cobra.
 
-Hoy vienen instaladas **GDELT** (gratis, sin clave) y **NewsAPI** (clave gratis del plan
-Developer en newsapi.org).
+Hoy vienen instaladas **GDELT** (gratis, sin clave), **NewsAPI** (clave gratis del plan
+Developer en newsapi.org) y **Google Noticias Chile** (`google_noticias_cl`, gratis, sin clave;
+CHORE-2026-11-30-01). Las tres vienen activas para empresas y personas en todos los planes, sin
+créditos extra ni límite diario.
+
+**Google Noticias Chile** lee el RSS de búsqueda `news.google.com/rss/search` en español para Chile
+(`hl=es-419`, `gl=CL`, `ceid=CL:es-419`). No es una API oficial: si el formato cambia, la fuente falla
+como cualquier otra y el dossier sigue. Los enlaces pasan por `news.google.com` y redirigen a la nota.
+Quita el « - Medio» que Google agrega al titular y no trae bajada (`resumen=None`). El XML se lee con
+`defusedxml` (sin entidades ni DTD): úsalo también si tu fuente devuelve XML.
 
 ## Pasos
 
@@ -70,7 +78,7 @@ Reglas:
 - **La clave va en una cabecera**, nunca en la URL: las URL quedan en los logs. Usa
   `self.clave_api()`, que la lee del entorno y avisa si falta.
 - Pon un `timeout` en la llamada HTTP, separando conexión y lectura para que quepa en el plazo
-  de 8 s: GDELT usa `(3.0, 6.0)`. Con un solo número, `requests` lo aplica a cada fase y la
+  de 8 s: GDELT y Google Noticias Chile usan `(3.0, 6.0)`. Con un solo número, `requests` lo aplica a cada fase y la
   espera real puede sumar varias veces ese valor. La plantilla todavía trae 20 s: bájalo.
 - Si la API limita consultas por IP, no esperes ni reintentes dentro de la llamada: lanza
   `LimiteProveedorNoticias`. GDELT (1 consulta cada 5 s) lleva el turno en todo el proceso y

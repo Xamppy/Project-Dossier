@@ -2636,7 +2636,7 @@
       "id": "CHORE-2026-11-30-01",
       "sprint": 4,
       "title": "Google Noticias Chile como fuente de prensa en todos los planes",
-      "status": "claimed",
+      "status": "review",
       "owner": "DG",
       "area": "backend",
       "activity": "A3",
@@ -2647,7 +2647,9 @@
       "blocks": [],
       "trello": null,
       "branch": "claude/feat-google-noticias-cl-f16647",
-      "evidence": [],
+      "evidence": [
+        "backend/tests/test_news_google_noticias_cl.py, integration/test_google_noticias_cl_integration.py, stress/test_google_noticias_cl_estres.py y 2 en integration/test_fuentes_noticias.py: primero en rojo; suite sin Postgres 1577 passed, integration+stress con Postgres 611 passed; mypy sin hallazgos; RSS real con «Codelco»: 0,67 s, 5 notas chilenas"
+      ],
       "notes": "Registrada el 2026-11-30: GDELT está saturado y NewsAPI casi no trae prensa chilena. El RSS de búsqueda de Google Noticias (hl=es-419, gl=CL) respondió en menos de 1 s con medios chilenos. Formato documentado por la comunidad, no API oficial; los enlaces pasan por news.google.com. Alcance: adaptador sin clave, activo por defecto en todos los planes, empresas y personas, sin créditos extra ni límite diario. GDELT se mantiene.",
       "owner_session": "DG (agente)"
     }
