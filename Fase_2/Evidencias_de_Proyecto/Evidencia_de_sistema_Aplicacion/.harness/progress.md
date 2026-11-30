@@ -62,7 +62,7 @@ instancia de 3000/8000): en curso en escritorio y móvil, y terminado. El «ante
 
 **Pendiente.** Revisión del segundo integrante. Sin push ni PR (no se pidió).
 
-**Rama.** `feat/CHORE-2026-11-30-02-avance-dossier` · **Estado.** claimed
+**Rama.** `feat/CHORE-2026-11-30-02-avance-dossier` · **Estado.** review
 
 ---
 
